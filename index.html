@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#b800c8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Date Time">
+  <title>Date Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      background: #180828;
+      color: #ff9900;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── STARS BACKGROUND ─────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 15% 20%,  #ff990044 0%, transparent 100%),
+        radial-gradient(1px 1px at 72% 8%,   #ff990033 0%, transparent 100%),
+        radial-gradient(1px 1px at 38% 55%,  #ff990022 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 42%,  #ff990033 0%, transparent 100%),
+        radial-gradient(1px 1px at 5%  78%,  #ff990022 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 88%,  #ff990033 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 70%,  #ff990044 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 95%,  #ff990022 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 30%,  #ff990033 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ───────────────────────────────────────────── */
+    .site-header {
+      position: relative;
+      z-index: 1;
+      background: #c020d0;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 4px 0 #7a0090, 0 6px 20px #c020d055;
+    }
+
+    .site-header h1 {
+      color: #ff9900;
+      font-size: clamp(1.5rem, 5.5vw, 2.5rem);
+      text-shadow: 3px 3px 0 #7a0090, 0 0 20px #ff990066;
+      letter-spacing: 2px;
+    }
+
+    /* ── PAGES ────────────────────────────────────────────── */
+    .page {
+      display: none;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      gap: 44px;
+    }
+
+    .page.active { display: flex; animation: fadeIn 0.35s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── MAIN PAGE ────────────────────────────────────────── */
+    .main-title {
+      font-size: clamp(1rem, 3.5vw, 1.5rem);
+      text-align: center;
+      line-height: 2.4;
+      text-shadow: 2px 2px 0 #7a0090;
+    }
+
+    .budget-buttons {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .budget-btn {
+      background: #ff9900;
+      color: #180828;
+      border: none;
+      padding: 18px 28px;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: clamp(0.6rem, 2vw, 0.8rem);
+      cursor: pointer;
+      text-align: center;
+      line-height: 2;
+      min-width: 155px;
+      box-shadow: 4px 4px 0 #a06000, 0 0 15px #ff990033;
+      transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+    }
+
+    .budget-btn:hover {
+      background: #ffb733;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #a06000, 0 0 20px #ff990055;
+    }
+
+    .budget-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 #a06000;
+    }
+
+    /* ── DICE PAGE ────────────────────────────────────────── */
+    .budget-label {
+      font-size: clamp(0.55rem, 1.8vw, 0.65rem);
+      color: #ff990077;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .dice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Perspective wrapper */
+    .dice-perspective { perspective: 700px; }
+
+    /* ── ANIMATIONS ───────────────────────────────────────── */
+    @keyframes floating {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-14px); }
+    }
+
+    @keyframes rolling {
+      0%   { transform: rotateY(0deg)    rotateX(0deg)    rotateZ(0deg)   scale(1);    }
+      8%   { transform: rotateY(70deg)   rotateX(35deg)   rotateZ(-28deg) scale(1.18); }
+      20%  { transform: rotateY(185deg)  rotateX(115deg)  rotateZ(55deg)  scale(1.25); }
+      35%  { transform: rotateY(310deg)  rotateX(195deg)  rotateZ(-35deg) scale(1.12); }
+      50%  { transform: rotateY(450deg)  rotateX(265deg)  rotateZ(20deg)  scale(0.93); }
+      63%  { transform: rotateY(565deg)  rotateX(320deg)  rotateZ(-10deg) scale(1.06); }
+      76%  { transform: rotateY(645deg)  rotateX(355deg)  rotateZ(4deg)   scale(1.0);  }
+      88%  { transform: rotateY(695deg)  rotateX(378deg)  rotateZ(-1deg)  scale(1.0);  }
+      100% { transform: rotateY(720deg)  rotateX(360deg)  rotateZ(0deg)   scale(1);    }
+    }
+
+    @keyframes flash {
+      0%, 100% { opacity: 1; }
+      40%       { opacity: 0.25; }
+    }
+
+    @keyframes resultPop {
+      0%   { opacity: 0; transform: translateY(12px) scale(0.95); }
+      60%  { transform: translateY(-3px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0)  scale(1); }
+    }
+
+    /* ── DICE WRAPPER ─────────────────────────────────────── */
+    .dice-wrapper {
+      cursor: pointer;
+      user-select: none;
+      transform-style: preserve-3d;
+    }
+
+    .dice-wrapper.idle    { animation: floating 2.4s ease-in-out infinite; }
+    .dice-wrapper.rolling { animation: rolling  1.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+
+    .d20-svg {
+      width:  clamp(165px, 42vw, 230px);
+      height: clamp(165px, 42vw, 230px);
+      filter:
+        drop-shadow(0 0 10px #ff990077)
+        drop-shadow(0 0 24px #ff990033);
+      transition: filter 0.25s;
+    }
+
+    .dice-wrapper:hover .d20-svg {
+      filter:
+        drop-shadow(0 0 16px #ff9900aa)
+        drop-shadow(0 0 38px #ff990055);
+    }
+
+    .dice-hint {
+      font-size: clamp(0.55rem, 1.6vw, 0.58rem);
+      color: #ff990044;
+      letter-spacing: 1px;
+    }
+
+    /* ── RESULT ───────────────────────────────────────────── */
+    #result-box {
+      text-align: center;
+      max-width: 500px;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #result-number {
+      font-size: clamp(0.6rem, 2vw, 0.8rem);
+      min-height: 1.2em;
+      text-shadow: 2px 2px 0 #7a0090;
+    }
+
+    #result-text {
+      font-size: clamp(0.62rem, 1.7vw, 0.72rem);
+      line-height: 2.3;
+      color: #ffb733;
+      text-shadow: 1px 1px 0 #7a0090;
+      opacity: 0;
+      visibility: hidden;
+      transition: none;
+    }
+
+    #result-text.visible {
+      visibility: visible;
+      animation: resultPop 0.45s ease forwards;
+    }
+
+    /* ── D10 SECTION ─────────────────────────────────────── */
+    .d10-section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid #ff990022;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .d10-section.visible {
+      display: flex;
+      animation: fadeIn 0.45s ease;
+    }
+
+    .d10-label {
+      font-size: clamp(0.55rem, 1.6vw, 0.62rem);
+      color: #ff990066;
+      letter-spacing: 1px;
+    }
+
+    .d10-svg {
+      width:  clamp(130px, 32vw, 175px);
+      height: clamp(130px, 32vw, 175px);
+      filter:
+        drop-shadow(0 0 8px #ff990066)
+        drop-shadow(0 0 20px #ff990033);
+      transition: filter 0.25s;
+    }
+
+    .dice-wrapper:hover .d10-svg {
+      filter:
+        drop-shadow(0 0 14px #ff990099)
+        drop-shadow(0 0 30px #ff990055);
+    }
+
+    #d10-result-number {
+      font-size: clamp(0.6rem, 1.8vw, 0.72rem);
+      min-height: 1.2em;
+      text-shadow: 2px 2px 0 #7a0090;
+    }
+
+    #d10-result-text {
+      font-size: clamp(0.62rem, 1.7vw, 0.72rem);
+      line-height: 2.3;
+      color: #ffb733;
+      text-shadow: 1px 1px 0 #7a0090;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #d10-result-text.visible {
+      visibility: visible;
+      animation: resultPop 0.45s ease forwards;
+    }
+
+    /* ── BACK BUTTON ──────────────────────────────────────── */
+    .back-btn {
+      background: transparent;
+      color: #ff990044;
+      border: 2px solid #ff990033;
+      padding: 11px 22px;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: clamp(0.52rem, 1.5vw, 0.54rem);
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .back-btn:hover {
+      color: #ff9900;
+      border-color: #ff9900;
+      box-shadow: 0 0 12px #ff990033;
+    }
+
+    /* ── TOUCH DEVICES ───────────────────────────────────── */
+    .dice-wrapper,
+    .budget-btn,
+    .back-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── MOBILE ───────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      body {
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+
+      .site-header {
+        padding: 14px 12px;
+      }
+
+      /* Dice page scrollable, main page stays centered */
+      .page {
+        gap: 20px;
+        padding: 24px 16px;
+        justify-content: flex-start;
+      }
+
+      #main-page {
+        justify-content: center;
+        min-height: calc(100dvh - 56px);
+      }
+
+      .main-title {
+        font-size: 0.85rem;
+        line-height: 2.0;
+      }
+
+      .budget-buttons {
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+      }
+
+      .budget-btn {
+        width: 100%;
+        max-width: 280px;
+        min-width: unset;
+        font-size: 0.65rem;
+        padding: 16px 20px;
+      }
+
+      .budget-label {
+        font-size: 0.5rem;
+      }
+
+      .dice-area {
+        gap: 8px;
+      }
+
+      .dice-hint {
+        font-size: 0.5rem;
+      }
+
+      #result-box {
+        min-height: unset;
+        gap: 10px;
+        width: 100%;
+        padding: 0 4px;
+      }
+
+      #result-number {
+        font-size: 0.58rem;
+      }
+
+      #result-text {
+        font-size: 0.6rem;
+        line-height: 1.9;
+      }
+
+      .d10-section {
+        padding-top: 14px;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .d10-label {
+        font-size: 0.5rem;
+      }
+
+      #d10-result-box {
+        padding: 0 4px;
+        width: 100%;
+      }
+
+      #d10-result-number {
+        font-size: 0.58rem;
+      }
+
+      #d10-result-text {
+        font-size: 0.6rem;
+        line-height: 1.9;
+      }
+
+      .back-btn {
+        font-size: 0.48rem;
+        padding: 10px 16px;
+        margin-bottom: 12px;
+      }
+    }
+
+    /* Extra small phones (≤360px) */
+    @media (max-width: 360px) {
+      .main-title    { font-size: 0.75rem; }
+      .budget-btn    { font-size: 0.6rem; padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Date time</h1>
+</header>
+
+<!-- ══════════════ MAIN PAGE ══════════════ -->
+<div id="main-page" class="page active">
+  <p class="main-title">Оберіть бюджет<br>побачення</p>
+  <div class="budget-buttons">
+    <button class="budget-btn" onclick="selectBudget('sufficient')">
+      Достатній<br>бюджет
+    </button>
+    <button class="budget-btn" onclick="selectBudget('minimal')">
+      Мінімальний<br>бюджет
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════ DICE PAGE ══════════════ -->
+<div id="dice-page" class="page">
+  <p id="budget-label" class="budget-label"></p>
+
+  <div class="dice-area">
+    <div class="dice-perspective">
+      <div class="dice-wrapper idle" id="dice-wrapper" onclick="rollDice()" title="Кинути кубик">
+
+        <!-- D20 SVG — hexagonal icosahedron projection
+             Pointy-top hexagon, viewBox 0 0 200 200
+             Outer vertices (R=95, center 100,100):
+               T(100,5)  UR(182,52)  LR(182,148)  B(100,195)  LL(18,148)  UL(18,52)
+             Interior dividers on vertical edges at y=82:
+               ML(18,82)   MR(182,82)
+             Creates 6 triangular faces:
+               T-UL-ML | T-UR-MR | T-ML-MR | ML-LL-B | MR-LR-B | ML-MR-B (main "20" face)
+        -->
+        <svg class="d20-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <g filter="url(#glow)" stroke="#ff9900" stroke-linejoin="round">
+            <!-- Outer hexagon -->
+            <polygon points="100,5 182,52 182,148 100,195 18,148 18,52"
+                     fill="#180828" stroke-width="3.2" fill-rule="evenodd"/>
+
+            <!-- Interior lines -->
+            <g stroke-width="2" fill="none">
+              <!-- T → ML and T → MR -->
+              <line x1="100" y1="5"   x2="18"  y2="82"/>
+              <line x1="100" y1="5"   x2="182" y2="82"/>
+              <!-- Horizontal equator ML — MR -->
+              <line x1="18"  y1="82"  x2="182" y2="82"/>
+              <!-- ML → B and MR → B -->
+              <line x1="18"  y1="82"  x2="100" y2="195"/>
+              <line x1="182" y1="82"  x2="100" y2="195"/>
+            </g>
+          </g>
+
+          <!-- Number in centroid of main face ML(18,82)–MR(182,82)–B(100,195): (100,120) -->
+          <text id="dice-number"
+                x="100" y="122"
+                text-anchor="middle" dominant-baseline="middle"
+                fill="#ff9900"
+                font-family="'Press Start 2P', monospace"
+                font-size="27"
+                filter="url(#glow)">20</text>
+        </svg>
+
+      </div><!-- /.dice-wrapper -->
+    </div><!-- /.dice-perspective -->
+    <p class="dice-hint">[ натисни, щоб кинути ]</p>
+  </div><!-- /.dice-area -->
+
+  <div id="result-box">
+    <p id="result-number"></p>
+    <p id="result-text"></p>
+  </div>
+
+  <!-- D10 — з'являється коли d20 = 5 (кафе/ресторан) -->
+  <div id="d10-section" class="d10-section">
+    <p class="d10-label">// Оберіть заклад //</p>
+    <div class="dice-area">
+      <div class="dice-perspective">
+        <div class="dice-wrapper idle" id="d10-wrapper" onclick="rollD10()" title="Кинути d10">
+          <!--
+            D10 — diamond (rhombus) outer shape with staggered belt
+            Outer: T(100,8) R(185,100) B(100,192) L(15,100)
+            Upper belt: L→UL(65,85)→UR(135,85)→R
+            Lower belt: L→LL(65,115)→LR(135,115)→R
+            Number centroid of top face T-UL-UR = (100,59)
+          -->
+          <svg class="d10-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="glow10" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <g filter="url(#glow10)" stroke="#ff9900" stroke-linejoin="round">
+              <!-- Outer diamond -->
+              <polygon points="100,8 185,100 100,192 15,100"
+                       fill="#180828" stroke-width="3.2"/>
+              <g stroke-width="2" fill="none">
+                <!-- Upper zigzag belt -->
+                <polyline points="15,100 65,85 135,85 185,100"/>
+                <!-- Lower zigzag belt -->
+                <polyline points="15,100 65,115 135,115 185,100"/>
+                <!-- T → upper belt vertices -->
+                <line x1="100" y1="8"   x2="65"  y2="85"/>
+                <line x1="100" y1="8"   x2="135" y2="85"/>
+                <!-- B → lower belt vertices -->
+                <line x1="100" y1="192" x2="65"  y2="115"/>
+                <line x1="100" y1="192" x2="135" y2="115"/>
+              </g>
+              <!-- Vertical belt edges -->
+              <line x1="65"  y1="85" x2="65"  y2="115" stroke-width="1.5" fill="none"/>
+              <line x1="135" y1="85" x2="135" y2="115" stroke-width="1.5" fill="none"/>
+            </g>
+
+            <!-- Number in top face centroid (100, 59) -->
+            <text id="d10-number"
+                  x="100" y="58"
+                  text-anchor="middle" dominant-baseline="middle"
+                  fill="#ff9900"
+                  font-family="'Press Start 2P', monospace"
+                  font-size="23"
+                  filter="url(#glow10)">10</text>
+          </svg>
+        </div>
+      </div>
+      <p class="dice-hint">[ натисни, щоб кинути ]</p>
+    </div>
+
+    <div id="d10-result-box" style="text-align:center; max-width:480px;">
+      <p id="d10-result-number" style="margin-bottom:12px;"></p>
+      <p id="d10-result-text"></p>
+    </div>
+  </div>
+
+  <button class="back-btn" onclick="goBack()">← Змінити бюджет</button>
+</div>
+
+<!-- ══════════════ SCRIPT ══════════════ -->
+<script>
+const DATES = {
+  sufficient: [
+    "Похід в кіно",
+    "Боулінг",
+    "Більярд",
+    "Пікнік з купою їжі",
+    "Похід до кафе/ресторану",
+    "Ігротека",
+    "КУБ",
+    "Театр/Органний зал",
+    "Каток/Роллердром",
+    "Аквапарк",
+    "Скалодром",
+    "Аеротруба",
+    "Концерт МахноПАБ",
+    "Майстер-клас",
+    "Тир",
+    "Плавання на каяках",
+    "Spontaneous Trip",
+    "Pinterest Date",
+    "Похід в музей/галерею",
+    "Квест кімната"
+  ],
+  minimal: [
+    "Домашній кіновечір",
+    "Настільні ігри вдома",
+    "Відвідування безкоштовної виставки чи заходу",
+    "Бамбінтон",
+    "Спільне малювання",
+    "Волейбол",
+    "Фотопрогулянка",
+    "Спільна творчість",
+    "Зробити карту подорожей",
+    "Геймінг найт",
+    "Stargazing",
+    "Cooking date",
+    "Парна йога",
+    "Massage with happy ending",
+    "Пазли date",
+    "Капсула часу",
+    "Збирання плейлисту один одному",
+    "Прогулянка з Каюшкіним",
+    "Маршрут з монеткою",
+    "Записати спільний міні-подкаст"
+  ]
+};
+
+const RESTAURANTS = [
+  "Міністерство чебуреків",
+  "Black Sheep",
+  "У головних ролях",
+  "Махно Паб",
+  "Hansik",
+  "Львівські Круасани",
+  "Seoule Station",
+  "Heaven & Hell",
+  "Brooks",
+  "VarCafe"
+];
+
+let currentBudget = null;
+let isRolling    = false;
+let isRollingD10 = false;
+
+function selectBudget(budget) {
+  currentBudget = budget;
+
+  document.getElementById('budget-label').textContent =
+    budget === 'sufficient' ? '// Достатній бюджет //' : '// Мінімальний бюджет //';
+
+  document.getElementById('dice-number').textContent = '20';
+  const resText = document.getElementById('result-text');
+  resText.classList.remove('visible');
+  resText.textContent = '';
+  document.getElementById('result-number').textContent = '';
+
+  document.getElementById('d10-section').classList.remove('visible');
+  resetD10();
+
+  document.getElementById('main-page').classList.remove('active');
+  document.getElementById('dice-page').classList.add('active');
+}
+
+function rollDice() {
+  if (isRolling) return;
+  isRolling = true;
+
+  const wrapper    = document.getElementById('dice-wrapper');
+  const svg        = wrapper.querySelector('.d20-svg');
+  const resultText = document.getElementById('result-text');
+  const resultNum  = document.getElementById('result-number');
+
+  resultText.classList.remove('visible');
+  resultText.textContent = '';
+  resultNum.textContent  = '';
+  document.getElementById('d10-section').classList.remove('visible');
+
+  wrapper.classList.remove('idle', 'rolling');
+  void wrapper.offsetWidth;
+  wrapper.classList.add('rolling');
+
+  const roll     = Math.floor(Math.random() * 20) + 1;
+  const dateText = DATES[currentBudget][roll - 1];
+
+  setTimeout(() => {
+    wrapper.classList.remove('rolling');
+    void wrapper.offsetWidth;
+    wrapper.classList.add('idle');
+
+    svg.style.animation = 'flash 0.14s ease 2';
+    setTimeout(() => { svg.style.animation = ''; }, 300);
+
+    document.getElementById('dice-number').textContent = roll;
+
+    resultNum.textContent  = 'Результат: ' + roll + ' / 20';
+    resultText.textContent = dateText;
+    setTimeout(() => resultText.classList.add('visible'), 120);
+
+    // Якщо достатній бюджет і випало 5 — показуємо d10 для вибору закладу
+    if (currentBudget === 'sufficient' && roll === 5) {
+      resetD10();
+      setTimeout(() => {
+        document.getElementById('d10-section').classList.add('visible');
+      }, 500);
+    }
+
+    isRolling = false;
+  }, 1750);
+}
+
+function rollD10() {
+  if (isRollingD10) return;
+  isRollingD10 = true;
+
+  const wrapper    = document.getElementById('d10-wrapper');
+  const svg        = wrapper.querySelector('.d10-svg');
+  const resultText = document.getElementById('d10-result-text');
+  const resultNum  = document.getElementById('d10-result-number');
+
+  resultText.classList.remove('visible');
+  resultText.textContent = '';
+  resultNum.textContent  = '';
+
+  wrapper.classList.remove('idle', 'rolling');
+  void wrapper.offsetWidth;
+  wrapper.classList.add('rolling');
+
+  const roll     = Math.floor(Math.random() * 10) + 1;
+  const restName = RESTAURANTS[roll - 1];
+
+  setTimeout(() => {
+    wrapper.classList.remove('rolling');
+    void wrapper.offsetWidth;
+    wrapper.classList.add('idle');
+
+    svg.style.animation = 'flash 0.14s ease 2';
+    setTimeout(() => { svg.style.animation = ''; }, 300);
+
+    // d10: 10 → показуємо "0" (традиція)
+    document.getElementById('d10-number').textContent = roll === 10 ? '0' : roll;
+
+    resultNum.textContent  = 'Заклад #' + roll;
+    resultText.textContent = restName;
+    setTimeout(() => resultText.classList.add('visible'), 120);
+
+    isRollingD10 = false;
+  }, 1750);
+}
+
+function resetD10() {
+  const w = document.getElementById('d10-wrapper');
+  w.classList.remove('rolling');
+  if (!w.classList.contains('idle')) w.classList.add('idle');
+  document.getElementById('d10-number').textContent = '10';
+  const rt = document.getElementById('d10-result-text');
+  rt.classList.remove('visible');
+  rt.textContent = '';
+  document.getElementById('d10-result-number').textContent = '';
+  isRollingD10 = false;
+}
+
+function goBack() {
+  document.getElementById('dice-page').classList.remove('active');
+  document.getElementById('main-page').classList.add('active');
+  document.getElementById('d10-section').classList.remove('visible');
+  resetD10();
+  currentBudget = null;
+}
+</script>
+
+</body>
+</html>
